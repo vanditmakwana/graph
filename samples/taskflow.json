@@ -1,0 +1,70 @@
+{
+  "nodes": [
+    { "id": "frontend",     "name": "Frontend App",        "labels": ["Service"],   "summary": "React + TypeScript single-page app for TaskFlow.", "attributes": { "framework": "React", "language": "TypeScript" } },
+    { "id": "backend",      "name": "Backend API",         "labels": ["Service"],   "summary": "FastAPI server exposing REST endpoints.", "attributes": { "framework": "FastAPI", "language": "Python" } },
+    { "id": "postgres",     "name": "PostgreSQL",          "labels": ["Database"],  "summary": "Primary relational datastore.", "attributes": { "version": "16" } },
+    { "id": "redis",        "name": "Redis Cache",         "labels": ["Database"],  "summary": "In-memory cache for sessions and hot data." },
+    { "id": "auth_service", "name": "Auth Service",        "labels": ["Module"],    "summary": "Handles login, JWT issuing and verification." },
+    { "id": "task_service", "name": "Task Service",        "labels": ["Module"],    "summary": "Business logic for creating and updating tasks." },
+    { "id": "user_service", "name": "User Service",        "labels": ["Module"],    "summary": "Manages user accounts and profiles." },
+    { "id": "notify_service","name": "Notification Service","labels": ["Module"],   "summary": "Sends task reminders and updates." },
+
+    { "id": "login_page",   "name": "Login Page",          "labels": ["Page"],      "summary": "Email/password sign-in screen." },
+    { "id": "dashboard",    "name": "Dashboard",           "labels": ["Page"],      "summary": "Overview of projects and recent activity." },
+    { "id": "task_board",   "name": "Task Board",          "labels": ["Page"],      "summary": "Kanban board of tasks by status." },
+    { "id": "settings_page","name": "Settings Page",       "labels": ["Page"],      "summary": "User and workspace settings." },
+
+    { "id": "navbar",       "name": "Navbar",              "labels": ["Component"], "summary": "Top navigation bar." },
+    { "id": "sidebar",      "name": "Sidebar",             "labels": ["Component"], "summary": "Project navigation sidebar." },
+    { "id": "task_card",    "name": "TaskCard",            "labels": ["Component"], "summary": "Card showing a single task." },
+    { "id": "kanban_col",   "name": "KanbanColumn",        "labels": ["Component"], "summary": "Column grouping tasks by status." },
+
+    { "id": "api_login",    "name": "POST /auth/login",    "labels": ["Endpoint"],  "summary": "Authenticates a user and returns a JWT." },
+    { "id": "api_tasks",    "name": "GET /tasks",          "labels": ["Endpoint"],  "summary": "Lists tasks for the current user." },
+    { "id": "api_users",    "name": "GET /users/me",       "labels": ["Endpoint"],  "summary": "Returns the current user profile." },
+
+    { "id": "model_user",   "name": "User",                "labels": ["Model"],     "summary": "User entity (id, email, name, role)." },
+    { "id": "model_task",   "name": "Task",                "labels": ["Model"],     "summary": "Task entity (id, title, status, assignee)." },
+    { "id": "model_project","name": "Project",             "labels": ["Model"],     "summary": "Project grouping multiple tasks." },
+
+    { "id": "sendgrid",     "name": "SendGrid",            "labels": ["External"],  "summary": "Third-party email delivery provider." }
+  ],
+  "edges": [
+    { "source": "frontend",     "target": "backend",       "name": "CALLS",        "fact": "Frontend calls the backend REST API." },
+    { "source": "backend",      "target": "postgres",      "name": "READS_WRITES", "fact": "Backend persists data in PostgreSQL." },
+    { "source": "backend",      "target": "redis",         "name": "USES",         "fact": "Backend caches sessions in Redis." },
+
+    { "source": "backend",      "target": "auth_service",  "name": "CONTAINS" },
+    { "source": "backend",      "target": "task_service",  "name": "CONTAINS" },
+    { "source": "backend",      "target": "user_service",  "name": "CONTAINS" },
+    { "source": "backend",      "target": "notify_service","name": "CONTAINS" },
+
+    { "source": "api_login",    "target": "auth_service",  "name": "HANDLED_BY" },
+    { "source": "api_tasks",    "target": "task_service",  "name": "HANDLED_BY" },
+    { "source": "api_users",    "target": "user_service",  "name": "HANDLED_BY" },
+
+    { "source": "auth_service", "target": "model_user",    "name": "USES" },
+    { "source": "task_service", "target": "model_task",    "name": "USES" },
+    { "source": "task_service", "target": "model_project", "name": "USES" },
+    { "source": "user_service", "target": "model_user",    "name": "USES" },
+    { "source": "notify_service","target": "sendgrid",     "name": "SENDS_VIA",    "fact": "Notifications are delivered through SendGrid." },
+
+    { "source": "model_task",   "target": "model_user",    "name": "ASSIGNED_TO" },
+    { "source": "model_task",   "target": "model_project", "name": "BELONGS_TO" },
+    { "source": "model_project","target": "model_user",    "name": "OWNED_BY" },
+
+    { "source": "frontend",     "target": "login_page",    "name": "RENDERS" },
+    { "source": "frontend",     "target": "dashboard",     "name": "RENDERS" },
+    { "source": "frontend",     "target": "task_board",    "name": "RENDERS" },
+    { "source": "frontend",     "target": "settings_page", "name": "RENDERS" },
+
+    { "source": "dashboard",    "target": "navbar",        "name": "USES" },
+    { "source": "dashboard",    "target": "sidebar",       "name": "USES" },
+    { "source": "task_board",   "target": "kanban_col",    "name": "USES" },
+    { "source": "kanban_col",   "target": "task_card",     "name": "USES" },
+
+    { "source": "login_page",   "target": "api_login",     "name": "CALLS" },
+    { "source": "dashboard",    "target": "api_users",     "name": "CALLS" },
+    { "source": "task_board",   "target": "api_tasks",     "name": "CALLS" }
+  ]
+}

@@ -1,0 +1,16 @@
+# Version ranges (not hard pins) so pip picks releases with prebuilt wheels
+# for your Python version — important on very new Pythons like 3.14.
+fastapi>=0.115
+uvicorn[standard]>=0.34
+python-multipart>=0.0.9
+pydantic>=2.11
+pydantic-settings>=2.7
+python-dotenv>=1.0
+networkx>=3.4
+openai>=1.59
+langchain>=0.3
+langchain-openai>=0.2
+langchain-core>=0.3
+
+# Optional: install only if you want to load/build graphs with Graphiti directly.
+# graphiti-core
